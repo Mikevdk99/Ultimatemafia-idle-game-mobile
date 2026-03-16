@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mafia Money Idle - Advanced</title>
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        font-family: 'Arial', sans-serif;
+        background: url('file:///mnt/data/dd2ed8f2-9126-46e5-bb3b-3e8283f6dddc.png') no-repeat center center fixed;
+        background-size: cover;
+        color: #f1c40f;
+        text-align: center;
+    }
+    h1 {
+        font-size: 48px;
+        text-shadow: 3px 3px #000;
+        margin-top: 20px;
+    }
+    button {
+        padding: 12px 25px;
+        font-size: 18px;
+        margin: 10px;
+        cursor: pointer;
+        background-color: #8B0000;
+        border: 2px solid #FFD700;
+        color: #FFD700;
+        border-radius: 5px;
+        font-weight: bold;
+    }
+    .upgrade {
+        margin: 15px auto;
+        padding: 10px;
+        background-color: rgba(0,0,0,0.7);
+        border-radius: 5px;
+        display: inline-block;
+        min-width: 260px;
+    }
+    .upgrade img {
+        width: 45px;
+        vertical-align: middle;
+        margin-right: 10px;
+    }
+    p {
+        font-size: 20px;
+        font-weight: bold;
+        text-shadow: 1px 1px #000;
+    }
+    @media (max-width: 600px) {
+        h1 { font-size: 36px; }
+        button { font-size: 16px; padding: 10px 20px; }
+        .upgrade { min-width: 200px; }
+        p { font-size: 16px; }
+    }
+</style>
+</head>
+<body>
+
+<h1>Mafia Money</h1>
+<p><img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Cash Bag" width="30">
+Cash: $<span id="cash">0</span></p>
+<p>Cash per second: $<span id="cps">0</span></p>
+
+<button onclick="collectCash()">Take a Cut 💰</button>
+
+<div class="upgrade">
+    <h3><img src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Fedora Hat"> Recruit Goons</h3>
+    <p>Cost: $<span id="thugCost">50</span></p>
+    <p>Generates $1/sec</p>
+    <button onclick="buyUpgrade('thug')">Hire Goons</button>
+    <p>Owned: <span id="thugCount">0</span></p>
+</div>
+
+<div class="upgrade">
+    <h3><img src="https://cdn-icons-png.flaticon.com/512/149/149125.png" alt="Tommy Gun"> Hire Hitman</h3>
+    <p>Cost: $<span id="hitmanCost">500</span></p>
+    <p>Generates $10/sec</p>
+    <button onclick="buyUpgrade('hitman')">Hire Hitman</button>
+    <p>Owned: <span id="hitmanCount">0</span></p>
+</div>
+
+<div class="upgrade">
+    <h3><img src="https://cdn-icons-png.flaticon.com/512/616/616425.png" alt="Casino Dice"> Casino</h3>
+    <p>Cost: $<span id="casinoCost">5000</span></p>
+    <p>Generates $100/sec</p>
+    <button onclick="buyUpgrade('casino')">Open Casino</button>
+    <p>Owned: <span id="casinoCount">0</span></p>
+</div>
+
+<div class="upgrade">
+    <h3><img src="https://cdn-icons-png.flaticon.com/512/616/616462.png" alt="Whiskey"> Speakeasy</h3>
+    <p>Cost: $<span id="speakeasyCost">20000</span></p>
+    <p>Generates $500/sec</p>
+    <button onclick="buyUpgrade('speakeasy')">Open Speakeasy</button>
+    <p>Owned: <span id="speakeasyCount">0</span></p>
+</div>
+
+<div class="upgrade">
+    <h3><img src="https://cdn-icons-png.flaticon.com/512/2948/2948036.png" alt="Police Hat"> Corrupt Cop</h3>
+    <p>Cost: $<span id="copCost">100000</span></p>
+    <p>Generates $2500/sec</p>
+    <button onclick="buyUpgrade('cop')">Bribe Cop</button>
+    <p>Owned: <span id="copCount">0</span></p>
+</div>
+
+<script>
+let cash = 0;
+let cashPerSecond = 0;
+
+let upgrades = {
+    thug: { cost: 50, count: 0, cps: 1 },
+    hitman: { cost: 500, count: 0, cps: 10 },
+    casino: { cost: 5000, count: 0, cps: 100 },
+    speakeasy: { cost: 20000, count: 0, cps: 500 },
+    cop: { cost: 100000, count: 0, cps: 2500 }
+};
+
+function updateDisplay() {
+    document.getElementById('cash').innerText = cash.toFixed(0);
+    document.getElementById('cps').innerText = cashPerSecond.toFixed(1);
+    for (let key in upgrades) {
+        document.getElementById(key + 'Count').innerText = upgrades[key].count;
+        document.getElementById(key + 'Cost').innerText = upgrades[key].cost;
+    }
+}
+
+function collectCash() {
+    cash += 1;
+    updateDisplay();
+}
+
+// Buy upgrade
+function buyUpgrade(type) {
+    let u = upgrades[type];
+    if (cash >= u.cost) {
+        cash -= u.cost;
+        u.count++;
+        cashPerSecond += u.cps;
+        u.cost = Math.floor(u.cost * 1.15);
+        updateDisplay();
+    } else {
+        alert("Not enough cash!");
+    }
+}
+
+// Auto cash generation
+setInterval(() => {
+    cash += cashPerSecond / 10;
+    updateDisplay();
+}, 100);
+
+// Random Heist Event
+setInterval(() => {
+    if (Math.random() < 0.1) { // 10% chance every 10 seconds
+        let heistAmount = Math.floor(Math.random() * 5000 + 500);
+        cash += heistAmount;
+        alert("Heist successful! You got $" + heistAmount);
+        updateDisplay();
+    }
+}, 10000);
+</script>
+
+</body>
+</html>
